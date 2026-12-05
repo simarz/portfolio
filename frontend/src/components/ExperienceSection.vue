@@ -14,17 +14,30 @@
       <div class="timeline">        
         <article class="xp reveal">
           <div class="xp__aside">
-            <p class="xp__period">Sep 2026 — Dec 2026</p>
+            <p class="xp__period">Sep 2026 — Present</p>
             <p class="xp__loc">Atlanta, GA (remote)</p>
             <p class="xp__company">Waresport <span class="badge">Internship</span></p>
           </div>
           <div class="xp__body">
             <h3 class="xp__role">AI Product Engineer Intern <span>· Waresport</span></h3>
             <ul class="xp__points">
-              <li>Build AI-powered automations for club onboarding and operations workflows, designing and testing multi-step LLM prompt chains against real club scenarios to reduce manual processing work.</li>
-              <li>Redesign the organization website-builder in the admin panel, restructuring the publishing flow around plain-language controls for non-technical users, primarily athletic directors.</li>
-              <li>Prototype AI features for founder review, scoping use cases directly with the founder and building working demos to evaluate feasibility before committing to a roadmap.</li>
-              <li>Document prompt patterns and automation workflows in an internal playbook so recurring processes can be run without engineering support.</li>
+              <li>Built an automated lead-generation pipeline that finds youth sports clubs during formation, processing 2,500+ news articles from 25+ sources and surfacing 40+ scored sales leads, with scheduled GitHub Actions scans and Slack, email and Google Sheets delivery.</li>
+              <li>Raised lead precision from 67% to 100% while doubling real leads recovered, measured against 600+ hand-labeled articles, by replacing a rule-based classifier with a Gemini LLM classifier behind a keyword prefilter that cuts each scan from ~80 articles to ~4 LLM calls.</li>
+              <li>Built an AI phone receptionist for clients that answers parent questions from each club's FAQ, schedule and live weather, and files structured callback messages for staff, using Next.js, Twilio, the Claude API and SQLite.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="xp reveal">
+          <div class="xp__aside">
+            <p class="xp__period">Oct 2026 — Present</p>
+            <p class="xp__loc">Stony Brook, NY</p>
+            <p class="xp__company">SBU Computing Society <span class="badge">Leadership</span></p>
+          </div>
+          <div class="xp__body">
+            <h3 class="xp__role">Mentor <span>· Stony Brook University Computing Society</span></h3>
+            <ul class="xp__points">
+              <li>Lead 8 student mentees through a year-long software project, scoping work, setting sprint goals, and running weekly code reviews.</li>
             </ul>
           </div>
         </article>

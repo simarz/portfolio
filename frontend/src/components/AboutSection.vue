@@ -17,9 +17,9 @@
             I'm Gursimar, a Computer Science student at Stony Brook University. 
           </p>
           <p class="about__p">
-            Right now I'm an AI Product Engineer Intern< at Waresport, building
-            LLM-powered automations for club onboarding and operations, plus internal tools and
-            client-facing tools for the team and the clubs we work with.
+            Right now I'm an AI Product Engineer Intern at Waresport, building
+            an LLM-powered lead-generation pipeline and an AI phone receptionist for the youth
+            sports clubs we work with.
           </p>
           <p class="about__p">
             Outside of class I ship side projects: a serverless Gmail follow-up agent on Azure and
