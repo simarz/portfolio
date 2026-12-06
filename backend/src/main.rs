@@ -103,7 +103,9 @@ async fn main() {
         .layer(TraceLayer::new_for_http())
         .with_state(state);
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
+    // Loopback only: Caddy is the sole entry point, so nobody can bypass it and
+    // forge X-Forwarded-For to dodge the rate limit even if 8080 gets opened.
+    let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .unwrap_or_else(|e| panic!("failed to bind {addr}: {e}"));

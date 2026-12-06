@@ -7,8 +7,8 @@ withDefaults(defineProps<{ triggerClass?: string; placement?: 'down' | 'up' }>()
 })
 
 const resumes = [
-  { label: 'Website', detail: 'Agent · Website · Bot', file: 'Resume (Agent, Website, Bot, Availability).pdf' },
-  { label: 'NBA', detail: 'Agent · NBA · Bot', file: 'Resume (Agent, NBA, Bot, Availability).pdf' },
+  { label: 'Website', detail: 'Agent · Website · Bot', file: 'Resume (Agent, Website, Bot).pdf' },
+  { label: 'NBA', detail: 'Agent · NBA · Bot', file: 'Resume (Agent, NBA, Bot).pdf' },
 ]
 
 const open = ref(false)

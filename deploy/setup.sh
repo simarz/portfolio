@@ -28,9 +28,9 @@ echo "==> [2/6] System packages"
 sudo apt-get update -y
 sudo apt-get install -y curl build-essential pkg-config
 
-echo "==> [3/6] Node.js 20 (frontend build)"
+echo "==> [3/6] Node.js 22 LTS (frontend build; Node 20 is EOL)"
 if ! command -v node >/dev/null 2>&1; then
-  curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
   sudo apt-get install -y nodejs
 fi
 

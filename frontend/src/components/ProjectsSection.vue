@@ -22,6 +22,52 @@ function onMove(e: PointerEvent) {
         <article class="card reveal" @pointermove="onMove">
           <div class="card__top">
             <div class="card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+            </div>
+            <div class="card__links">
+              <a class="card__link" href="https://github.com/CyberKoyo/WorkToday" target="_blank" rel="noopener">GitHub ↗</a>
+              <span class="card__idx">PROJ_06</span>
+            </div>
+          </div>
+          <h3 class="card__title">WorkToday</h3>
+          <p class="card__tagline">A Chrome &amp; Firefox extension that autofills job applications from a reviewed resume profile and logs every one.</p>
+          <ul class="card__points">
+            <li>Autofills applications on Workday, Greenhouse, iCIMS, Lever, Ashby, SuccessFactors, Oracle Recruiting Cloud and 20+ other applicant tracking systems, with a toolbar fallback for any other site.</li>
+            <li>Maps arbitrary form labels to resume profile keys with a Cloudflare Worker running Llama 3.1 8B on Workers AI, sharing a typed request/response contract with the extension.</li>
+            <li>Everything else runs in the browser: Gemini or Claude calls go out with the user's own key, and application logs optionally sync to Google Sheets.</li>
+            <li>A "job loop" mode works through a job board's Apply buttons and pauses after 25 jobs; nothing is submitted unless the user opts in.</li>
+          </ul>
+          <div class="card__stack">
+            <span class="chip">TypeScript</span><span class="chip">WXT</span><span class="chip">Cloudflare Workers</span><span class="chip">Workers AI</span><span class="chip">Gemini API</span><span class="chip">Claude API</span><span class="chip">Google Sheets API</span>
+          </div>
+        </article>
+
+        <article class="card reveal" @pointermove="onMove">
+          <div class="card__top">
+            <div class="card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            </div>
+            <div class="card__links">
+              <a class="card__link" href="https://github.com/simarz/espn_fantasy_mcp" target="_blank" rel="noopener">GitHub ↗</a>
+              <span class="card__idx">PROJ_05</span>
+            </div>
+          </div>
+          <h3 class="card__title">ESPN Fantasy MCP</h3>
+          <p class="card__tagline">An MCP server that lets Claude read and advise on an ESPN fantasy basketball points league.</p>
+          <ul class="card__points">
+            <li>Exposes seven read-only tools to Claude: roster, matchup, weekly schedule, games-left comparison, free-agent search, player lookup, and streaming suggestions.</li>
+            <li>Streaming suggestions never drop your top 6 players, and the server never changes your roster or lineup.</li>
+            <li>Installs as a Claude Desktop extension (.mcpb), via <code>claude mcp add</code> for Claude Code, or as a single-user Render deployment for the Claude mobile app.</li>
+            <li>Supports private leagues through ESPN session cookies that are sent only to ESPN.</li>
+          </ul>
+          <div class="card__stack">
+            <span class="chip">Python</span><span class="chip">MCP</span><span class="chip">Claude</span><span class="chip">ESPN API</span><span class="chip">Render</span>
+          </div>
+        </article>
+
+        <article class="card reveal" @pointermove="onMove">
+          <div class="card__top">
+            <div class="card__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 3v18" /><path d="M3 12h18" /><path d="M5.64 5.64A12.7 12.7 0 0 1 12 12a12.7 12.7 0 0 1-6.36 6.36" /><path d="M18.36 5.64A12.7 12.7 0 0 0 12 12a12.7 12.7 0 0 0 6.36 6.36" /></svg>
             </div>
             <div class="card__links">
@@ -32,13 +78,13 @@ function onMove(e: PointerEvent) {
           <h3 class="card__title">HoopPulse</h3>
           <p class="card__tagline">A full-stack NBA analytics dashboard with live scores, player &amp; team stats, and data-backed betting prop picks.</p>
           <ul class="card__points">
-            <li>Built a full-stack NBA analytics dashboard, a React 19 + TypeScript front end (Vite, TanStack Query, React Router) on a Python (FastAPI) back end. Serves live scoreboards, league-wide player/team stats, and betting prop recommendations.</li>
+            <li>Built a full-stack NBA analytics dashboard, a React 19 + TypeScript front end (Vite, TanStack Query, React Router) on a Python (FastAPI) back end. Streams live play-by-play over WebSockets with win-probability updates, alongside league-wide player/team stats and betting prop recommendations.</li>
             <li>Engineered a prop recommendation engine that scores each player line by how often the player cleared it across their last 5 games, fanning out the per-player game-log lookups concurrently with asyncio and a bounded semaphore to stay within NBA API limits.</li>
             <li>Aggregates two live third-party feeds stats.nba.com (via nba_api) and The Odds API offloading their blocking calls to worker threads so they never stall the async event loop.</li>
-            <li>Cut repeat latency with a thread-safe, disk-backed cache (atomic writes, per-resource TTLs) and background cache-warming on startup, so the first visitor after a restart still hits warm data.</li>
+            <li>Cut repeat latency with a thread-safe, disk-backed cache (atomic writes, tiered TTLs: 30 min for stats, 5 min for odds) and background cache-warming on startup, so the first visitor after a restart still hits warm data.</li>
           </ul>
           <div class="card__stack">
-            <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Vite</span><span class="chip">TanStack Query</span><span class="chip">NBA API</span>
+            <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Vite</span><span class="chip">TanStack Query</span><span class="chip">WebSockets</span><span class="chip">NBA API</span>
           </div>
         </article>
 

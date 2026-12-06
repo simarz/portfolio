@@ -6,7 +6,7 @@ After=network.target
 Type=simple
 User=portfolio
 WorkingDirectory=/opt/portfolio
-# The server binds 0.0.0.0:8080 internally; Caddy proxies to it over localhost.
+# The server binds 127.0.0.1:8080 only; Caddy proxies to it over localhost.
 # Do NOT open port 8080 in the EC2 security group — only 80/443 (and 22).
 Environment=PORT=8080
 Environment=STATIC_DIR=/opt/portfolio/static
@@ -18,11 +18,18 @@ EnvironmentFile=-/etc/portfolio.env
 ExecStart=/opt/portfolio/portfolio-backend
 Restart=on-failure
 RestartSec=3
-# Light hardening
+# Hardening: whole filesystem read-only except the messages dir.
 NoNewPrivileges=true
-ProtectSystem=full
+ProtectSystem=strict
+ReadWritePaths=/opt/portfolio/data
 ProtectHome=true
 PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
 
 [Install]
 WantedBy=multi-user.target

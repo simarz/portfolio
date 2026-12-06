@@ -119,6 +119,10 @@ fn validate(form: &ContactForm) -> Result<(), String> {
     if name.len() > 120 {
         return Err("Name is too long.".into());
     }
+    // Name lands in the email subject and log lines; block CR/LF injection.
+    if name.chars().any(char::is_control) {
+        return Err("Name contains invalid characters.".into());
+    }
     if email.len() > 200 || !looks_like_email(email) {
         return Err("Please enter a valid email address.".into());
     }
@@ -130,8 +134,15 @@ fn validate(form: &ContactForm) -> Result<(), String> {
 
 /// Deliberately lightweight check — full RFC 5322 validation isn't worth it for
 /// a contact form. Requires a single `@` with non-empty parts and a dot in the
-/// domain.
+/// domain. Rejects whitespace/control/list chars so it can't smuggle extra
+/// recipients or headers into the `reply_to` field.
 fn looks_like_email(email: &str) -> bool {
+    if email
+        .chars()
+        .any(|c| c.is_whitespace() || c.is_control() || "<>()[],;:\\\"".contains(c))
+    {
+        return false;
+    }
     let mut parts = email.split('@');
     match (parts.next(), parts.next(), parts.next()) {
         (Some(local), Some(domain), None) => {
@@ -199,5 +210,15 @@ mod tests {
         assert!(!looks_like_email("ada@localhost"));
         assert!(!looks_like_email("ada@@example.com"));
         assert!(!looks_like_email("@example.com"));
+        assert!(!looks_like_email("a <b@example.com>"));
+        assert!(!looks_like_email("a@example.com,victim@x.com"));
+        assert!(!looks_like_email("a@example.com\r\nBcc: x@y.com"));
+    }
+
+    #[test]
+    fn rejects_control_chars_in_name() {
+        assert!(validate(&form("Ada\r\nBcc: x@y.com", "ada@example.com", "hi")).is_err());
+        // Newlines in the message body itself are fine.
+        assert!(validate(&form("Ada", "ada@example.com", "line1\nline2")).is_ok());
     }
 }

@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "composite": true,
+    // Referenced projects must emit; keep the throwaway output out of the source tree
+    // (a stray vite.config.js would shadow vite.config.ts).
+    "outDir": "node_modules/.tmp/tsconfig.node",
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
