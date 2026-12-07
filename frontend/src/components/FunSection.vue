@@ -3,7 +3,10 @@
 //   image: a photo or screenshot, e.g. a Spotify Wrapped card          { kind: 'image', src: '/fun/wrapped.png', caption: '...' }
 //   video: an .mp4 or .webm clip, e.g. a game highlight                 { kind: 'video', src: '/fun/clutch.mp4', caption: '...' }
 //   embed: a YouTube or Spotify embed link (Share → Embed in either app) { kind: 'embed', src: 'https://www.youtube.com/embed/<id>', caption: '...' }
-const items: { kind: 'image' | 'video' | 'embed'; src: string; caption: string }[] = []
+const items: { kind: 'image' | 'video' | 'embed'; src: string; caption: string }[] = [
+  { kind: 'embed', src: 'https://open.spotify.com/embed/playlist/31awTAsBWPhe9MU4SX3H7w', caption: '💫' },
+  { kind: 'embed', src: 'https://open.spotify.com/embed/playlist/2UAOPmolOuiRJOI1RavhT3', caption: '😌' },
+]
 </script>
 
 <template>

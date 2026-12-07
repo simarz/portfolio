@@ -1,5 +1,6 @@
 // The slowly turning block-world behind the main menu. Framework-free: owns one canvas inside `host`.
 import * as THREE from 'three'
+import { createWalker, type Solid } from './walk'
 
 const SIZE = 112 // world is SIZE x SIZE columns around the camera; every noise cell size divides it
 const SEA = 7
@@ -116,7 +117,14 @@ function build(rand: () => number) {
 
   let peak = 0 // the camera floats just above the tallest ground near the middle
   for (let z = -6; z <= 6; z++) for (let x = -6; x <= 6; x++) peak = Math.max(peak, h(SIZE / 2 + x, SIZE / 2 + z))
-  return { blocks, eye: Math.max(peak, SEA) + 11 }
+  // Walk-mode collision in world coordinates. Past the edge counts as solid: invisible walls, hidden by fog.
+  const isSolid: Solid = (x, y, z) => {
+    const gx = x + SIZE / 2
+    const gz = z + SIZE / 2
+    if (gx < 0 || gz < 0 || gx >= SIZE || gz >= SIZE) return true
+    return y <= h(gx, gz) || solid.has(`${gx},${y},${gz}`)
+  }
+  return { blocks, eye: Math.max(peak, SEA) + 11, isSolid, ground: h(SIZE / 2, SIZE / 2) }
 }
 
 function clouds(rand: () => number) {
@@ -138,23 +146,16 @@ function clouds(rand: () => number) {
 }
 
 // Optional: six square screenshots in public/panorama/, panorama_0..5.png = front, right, back, left, up, down.
-// When they exist they become the backdrop and the generated world is hidden.
-async function useScreenshots(scene: THREE.Scene, redraw: () => void) {
+// When they exist they replace the generated world as the menu backdrop.
+async function loadScreenshots(): Promise<THREE.CubeTexture | null> {
   const res = await fetch('/panorama/panorama_0.png', { method: 'HEAD' }).catch(() => null)
   // The dev server answers missing files with index.html, so check the type, not just the status.
-  if (!res?.ok || !res.headers.get('content-type')?.startsWith('image/')) return
+  if (!res?.ok || !res.headers.get('content-type')?.startsWith('image/')) return null
   // three.js wants +x, -x, +y, -y, +z, -z and mirrors background cubes, so +x shows on the viewer's left.
   const order = [3, 1, 4, 5, 2, 0] // the camera starts facing -z (front)
-  new THREE.CubeTextureLoader().load(
-    order.map((i) => `/panorama/panorama_${i}.png`),
-    (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace
-      scene.background = tex
-      scene.fog = null
-      for (const o of scene.children) if (o instanceof THREE.Mesh) o.visible = false
-      redraw()
-    },
-  )
+  const tex = await new THREE.CubeTextureLoader().loadAsync(order.map((i) => `/panorama/panorama_${i}.png`)).catch(() => null)
+  if (tex) tex.colorSpace = THREE.SRGBColorSpace
+  return tex
 }
 
 // A dome of fixed-size points above the horizon, shown only at night.
@@ -170,8 +171,10 @@ function stars(rand: () => number) {
   return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false }))
 }
 
+export type WalkMode = 'off' | 'on' | 'paused'
 export interface Panorama {
   setNight(night: boolean): void
+  setWalk(mode: WalkMode): void
   dispose(): void
 }
 
@@ -187,73 +190,110 @@ export function createPanorama(host: HTMLElement): Panorama | null {
 
   const rand = rng(20)
   const scene = new THREE.Scene()
-  scene.fog = new THREE.Fog(FOG, 26, 58)
+  const fog = new THREE.Fog(FOG, 26, 58)
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 1.6)
-  scene.add(hemi)
   const sun = new THREE.DirectionalLight(0xffffff, 1.4)
   sun.position.set(0.6, 1, 0.35)
-  scene.add(sun)
+  scene.add(hemi, sun)
 
-  const { blocks, eye } = build(rand)
+  const { blocks, eye, isSolid, ground } = build(rand)
+  const world: THREE.Object3D[] = [] // everything the screenshots replace
   const mats = materials(rand)
   const cube = new THREE.BoxGeometry(1, 1, 1)
   const m = new THREE.Matrix4()
   for (const [b, p] of blocks) {
     const mesh = new THREE.InstancedMesh(cube, mats[b], p.length / 3)
     for (let i = 0; i < p.length; i += 3) mesh.setMatrixAt(i / 3, m.makeTranslation(p[i], p[i + 1], p[i + 2]))
-    scene.add(mesh)
+    world.push(mesh)
   }
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2),
     new THREE.MeshLambertMaterial({ color: 0x3f76e4, transparent: true, opacity: 0.72 }),
   )
   water.position.y = SEA + 0.4
-  scene.add(water)
   const sky = clouds(rand)
-  scene.add(sky)
-  const starfield = stars(rand)
   const moon = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ color: 0xf4f1dc, fog: false }))
   moon.position.set(60, 110, -90)
   moon.lookAt(0, 0, 0)
-  scene.add(starfield, moon)
+  world.push(water, sky, moon)
+  const starfield = stars(rand)
+  scene.add(...world, starfield)
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 200)
-  camera.position.set(0, eye, 0)
   camera.rotation.order = 'YXZ'
-  camera.rotation.x = -0.18
+  const menuView = (t: number) => {
+    camera.position.set(0, eye, 0)
+    camera.rotation.set(-0.18, -t * 0.00002, 0) // about one full turn every five minutes
+  }
+  menuView(0)
 
+  let night = false
+  let shots: THREE.CubeTexture | null = null
+  let walker: ReturnType<typeof createWalker> | null = null
+  let last = 0
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
   const draw = (t: number) => {
-    camera.rotation.y = -t * 0.00002 // about one full turn every five minutes
+    const dt = Math.min((t - last) / 1000, 0.05) // a long gap (tab hidden) must not launch the player
+    last = t
+    if (walker) walker.update(dt)
+    else menuView(t)
     sky.position.x = (t * 0.0006) % SIZE
     renderer.render(scene, camera)
   }
+  // The one place that decides what is visible, from night, screenshots and walking together.
+  const apply = () => {
+    const showWorld = !shots || !!walker // walking needs the real world even when screenshots are the backdrop
+    scene.background = showWorld ? null : shots
+    scene.fog = showWorld ? fog : null
+    for (const o of world) o.visible = showWorld
+    moon.visible = showWorld && night
+    starfield.visible = night
+    fog.color.set(night ? FOG_NIGHT : FOG)
+    hemi.intensity = night ? 0.45 : 1.6
+    hemi.color.set(night ? 0x8fa6ff : 0xffffff)
+    sun.intensity = night ? 0.3 : 1.4 // moonlight
+    ;(sky.material as THREE.MeshBasicMaterial).color.set(night ? 0x4a5268 : 0xffffff)
+    scene.backgroundIntensity = night ? 0.3 : 1
+    // Reduced motion runs no loop on the menu, so redraw by hand; walking always runs the loop.
+    renderer.setAnimationLoop(still && !walker ? null : draw)
+    if (still && !walker) draw(0)
+  }
+
   const resize = () => {
     renderer.setSize(host.clientWidth, host.clientHeight)
     camera.aspect = host.clientWidth / host.clientHeight
     camera.updateProjectionMatrix()
-    if (still) draw(0)
+    if (still && !walker) draw(0)
   }
   const watch = new ResizeObserver(resize)
   watch.observe(host)
   resize()
-  if (!still) renderer.setAnimationLoop(draw)
-  useScreenshots(scene, () => still && draw(0)) // reduced motion only redraws on change
+  apply()
+  loadScreenshots().then((tex) => {
+    shots = tex
+    if (tex) apply()
+  })
 
   return {
-    setNight(night) {
-      if (scene.fog instanceof THREE.Fog) scene.fog.color.set(night ? FOG_NIGHT : FOG)
-      hemi.intensity = night ? 0.45 : 1.6
-      hemi.color.set(night ? 0x8fa6ff : 0xffffff)
-      sun.intensity = night ? 0.3 : 1.4 // moonlight
-      ;(sky.material as THREE.MeshBasicMaterial).color.set(night ? 0x4a5268 : 0xffffff)
-      starfield.visible = night
-      moon.visible = night && !scene.background // screenshots bring their own sky
-      scene.backgroundIntensity = night ? 0.3 : 1
-      if (still) draw(0)
+    setNight(n) {
+      night = n
+      apply()
+    },
+    setWalk(mode) {
+      if (mode === 'off') {
+        walker?.dispose()
+        walker = null
+      } else {
+        // Spawn on the ground in the middle; trees are kept out of there, so it is always open.
+        walker ??= createWalker(camera, isSolid, { x: 0, y: ground + 0.51, z: 0, vy: 0, ground: false }, SEA + 0.4)
+        walker.setPaused(mode === 'paused')
+      }
+      apply()
     },
     dispose() {
       watch.disconnect()
+      walker?.dispose()
       renderer.setAnimationLoop(null)
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return
@@ -263,6 +303,7 @@ export function createPanorama(host: HTMLElement): Panorama | null {
           mat.dispose()
         }
       })
+      shots?.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     },

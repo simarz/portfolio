@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const emit = defineEmits<{ go: [page: 'experience' | 'fun'] }>()
 const groups = [
   { label: 'Languages', items: ['Rust', 'C++', 'Python', 'Java', 'TypeScript', 'JavaScript', 'HTML', 'CSS'] },
   { label: 'Frameworks', items: ['React.js', 'Vue.js', 'Node.js', 'FastAPI', 'Axum', 'SCSS'] },
@@ -21,19 +22,20 @@ const groups = [
       <div class="about__grid">
         <div class="about__text reveal">
           <p class="about__p">
-            I'm Gursimar, a Computer Science student at Stony Brook University. 
+            I'm Gursimar, a Computer Science student at Stony Brook University who builds AI that
+            takes the repetitive work off people's plates.
           </p>
           <p class="about__p">
-            Right now I'm an AI Product Engineer Intern at Waresport, building
-            an LLM-powered lead-generation pipeline and an AI phone receptionist for the youth
-            sports clubs we work with.
+            At Waresport I built a pipeline that reads 2,500+ news articles to find new youth sports clubs,
+            and an AI phone receptionist that answers parents' questions and takes messages for staff.
           </p>
           <p class="about__p">
-            Outside of class I ship side projects: a serverless Gmail follow-up agent on Azure and
-            a Discord bot that ran in 200+ communities. 
+            On my own time I build agents and tools like a Gmail follow-up agent for founder outreach,
+            an ESPN fantasy basketball MCP server, and this Minecraft-based portfolio.
           </p>
           <p class="about__p">
-            I also love basketball, I try to play minimum once a week. My curiosity for solving problems stems from my love for video games.
+            Off the keyboard I play basketball at least once a week, and I still think like as if I'm in a game:
+            every problem is a level with a trick to find.
           </p>
           <div class="quick_links">
           
@@ -42,7 +44,9 @@ const groups = [
           <div class="about__actions">
             <a class="btn" href="https://linkedin.com/in/gursimargill" target="_blank" rel="noopener">LinkedIn ↗</a>
             <a class="btn" href="https://github.com/simarz" target="_blank" rel="noopener">GitHub ↗</a>
-            
+            <button type="button" class="btn" @click="emit('go', 'experience')">Experience →</button>
+            <button type="button" class="btn" @click="emit('go', 'fun')">Fun Stuff →</button>
+
           </div>
         </div>
         
@@ -54,11 +58,9 @@ const groups = [
           <div class="spec__body">
             <div class="spec__row"><span class="spec__k">name</span><span class="spec__v">Gursimar Gill</span></div>
             <div class="spec__row"><span class="spec__k">school</span><span class="spec__v">Stony Brook University</span></div>
-            <div class="spec__row"><span class="spec__k">focus</span><span class="spec__v">Full-stack · <span class="accent">AI/Machine Learning</span></span></div>
+            <div class="spec__row"><span class="spec__k">focus</span><span class="spec__v">AI/<span class="accent">Machine Learning</span></span></div>
             <div class="spec__sep"></div>
-            <div class="spec__row"><span class="spec__k">grad</span><span class="spec__v">Dec 2028 · GPA <span class="accent">3.84</span></span></div>
-            <div class="spec__sep"></div>
-            <div class="spec__row"><span class="spec__k">status</span><span class="spec__v spec__status"><span class="spec__dot"></span>Open to internships</span></div>
+            <div class="spec__row"><span class="spec__k">grad</span><span class="spec__v">May 2028 · GPA <span class="accent">3.84</span></span></div>
           </div>
         </aside>
       </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AboutSection from './components/AboutSection.vue'
 import ExperienceSection from './components/ExperienceSection.vue'
 import ProjectsSection from './components/ProjectsSection.vue'
@@ -9,6 +9,7 @@ import TheFooter from './components/TheFooter.vue'
 import { resumes } from './components/ResumeMenu.vue'
 import { createPiano } from './menu/piano'
 import type { Panorama } from './menu/panorama'
+import { watchPad, type PadAction } from './menu/gamepad'
 
 const pages = {
   about: AboutSection,
@@ -26,16 +27,14 @@ const items: { label: string; page: Page }[] = [
 ]
 // Keep each under ~17 characters so the tilted line fits beside the logo on any width.
 const splashes = [
-  'Now with Rust!',
   'Hire me!',
-  'Powered by Axum!',
   'Stony Brook!',
-  'Built with Vue!',
   'Hoops weekly!',
-  '200+ Discords!',
   'Internship ready!',
-  'Blocks by hand!',
   'Ships projects!',
+  'Intramural (almost) Champion!',
+  'Handsome!',
+  ''
 ]
 const splash = splashes[Math.floor(Math.random() * splashes.length)]
 
@@ -44,9 +43,46 @@ const sub = ref<'main' | 'resume'>('main')
 const sky = ref<HTMLElement>()
 const list = ref<HTMLElement>()
 const back = ref<HTMLButtonElement>()
+const panel = ref<HTMLElement>()
+const pause = ref<HTMLElement>()
+const playBtn = ref<HTMLButtonElement>()
 let opener: HTMLElement | null = null
 let panorama: Panorama | null = null
 let gone = false
+let stopPad = () => {}
+
+// Walk mode: 'walk' is moving around the world, 'paused' shows the pause menu over it.
+const mode = ref<'menu' | 'walk' | 'paused'>('menu')
+const pad = ref(false) // a controller is connected
+const world = ref(false) // WebGL worked, so there is a world to walk in
+// Phones are skipped: walking needs a mouse and keyboard, or a controller.
+const canPlay = computed(() => world.value && (pad.value || matchMedia('(pointer: fine)').matches))
+watch(mode, (m) => panorama?.setWalk(m === 'menu' ? 'off' : m === 'walk' ? 'on' : 'paused'))
+
+function lockPointer() {
+  if (!matchMedia('(pointer: fine)').matches) return
+  // Fails without a click (e.g. started from a controller); walking still works, only mouse-look doesn't.
+  Promise.resolve(sky.value?.requestPointerLock()).catch(() => {})
+}
+function play() {
+  ;(document.activeElement as HTMLElement | null)?.blur() // or Space would press the hidden Play button again
+  mode.value = 'walk'
+  lockPointer()
+}
+function resume() {
+  mode.value = 'walk'
+  lockPointer()
+}
+async function exitWalk() {
+  mode.value = 'menu'
+  if (document.pointerLockElement) document.exitPointerLock()
+  await nextTick()
+  playBtn.value?.focus()
+}
+// The browser takes Esc while the pointer is locked and just unlocks it, so losing the lock means "pause".
+function onLockChange() {
+  if (!document.pointerLockElement && mode.value === 'walk') mode.value = 'paused'
+}
 
 // Night follows the system's dark mode until the visitor picks one; then their pick sticks.
 // Storage can be blocked (privacy modes), and that must never stop the menu from loading.
@@ -77,52 +113,97 @@ function toggleMusic() {
   else piano.stop()
 }
 
-const first = () => list.value?.querySelector<HTMLElement>('.mc-btn')?.focus()
+const area = () => (mode.value === 'paused' ? pause.value : list.value)
+const first = () => area()?.querySelector<HTMLElement>('.mc-btn')?.focus()
 
 function open(p: Page) {
   opener = document.activeElement as HTMLElement
   page.value = p
+}
+// Switch pages from inside the open panel (e.g. About's buttons) and start at the top.
+function goTo(p: Page) {
+  page.value = p
+  panel.value?.scrollTo({ top: 0 })
+  back.value?.focus() // the clicked button is gone, so keep focus inside the dialog
 }
 async function close() {
   page.value = null
   await nextTick()
   opener?.focus()
 }
-// Up/down walks the buttons like a controller would, wrapping at the ends.
+// Steps the selection through the current menu's buttons, wrapping at the ends.
+function focusStep(d: number) {
+  const btns = [...(area()?.querySelectorAll<HTMLElement>('.mc-btn') ?? [])]
+  if (btns.length) btns[(btns.indexOf(document.activeElement as HTMLElement) + d + btns.length) % btns.length].focus()
+}
 function move(e: KeyboardEvent) {
   const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
-  if (!d || !list.value) return
+  if (!d) return
   e.preventDefault()
-  const btns = [...list.value.querySelectorAll<HTMLElement>('.mc-btn')]
-  btns[(btns.indexOf(document.activeElement as HTMLElement) + d + btns.length) % btns.length].focus()
+  focusStep(d)
 }
 function onKey(e: KeyboardEvent) {
   if (e.key !== 'Escape') return
-  if (page.value) close()
+  if (mode.value !== 'menu') exitWalk()
+  else if (page.value) close()
   else if (sub.value === 'resume') sub.value = 'main'
 }
 watch(sub, () => nextTick(first))
+watch(mode, (m) => m === 'paused' && nextTick(first))
+
+// Controller: the same moves as the keyboard. Walking reads the sticks itself (menu/walk.ts).
+function onPad(a: PadAction) {
+  if (mode.value === 'walk') {
+    if (a === 'b') exitWalk()
+    else if (a === 'start') mode.value = 'paused'
+    return
+  }
+  if (mode.value === 'paused' && (a === 'b' || a === 'start')) return resume()
+  if (page.value && (a === 'up' || a === 'down')) return panel.value?.scrollBy({ top: a === 'up' ? -160 : 160, behavior: 'smooth' })
+  if (a === 'up' || a === 'down') return focusStep(a === 'up' ? -1 : 1)
+  // Left/right only means something on the GitHub | LinkedIn row.
+  if ((a === 'left' || a === 'right') && document.activeElement?.closest('.menu__row')) return focusStep(a === 'left' ? -1 : 1)
+  if (a === 'a') return (document.activeElement as HTMLElement | null)?.click()
+  if (a === 'b') {
+    if (page.value) close()
+    else if (sub.value === 'resume') sub.value = 'main'
+    return
+  }
+  if (a === 'y' && mode.value === 'menu') return toggleMusic()
+  if ((a === 'lb' || a === 'rb') && mode.value === 'menu') return toggleNight()
+}
 
 onMounted(async () => {
   document.addEventListener('keydown', onKey)
+  document.addEventListener('pointerlockchange', onLockChange)
+  stopPad = watchPad(onPad, (yes) => (pad.value = yes))
   first()
   // Lazy: three.js is the heavy chunk, so the menu paints first over the CSS sky.
   const { createPanorama } = await import('./menu/panorama')
   if (gone) return
   panorama = createPanorama(sky.value!)
   panorama?.setNight(night.value)
+  world.value = !!panorama
 })
 onUnmounted(() => {
   gone = true
   document.removeEventListener('keydown', onKey)
+  document.removeEventListener('pointerlockchange', onLockChange)
+  stopPad()
   panorama?.dispose()
   piano.stop()
 })
 </script>
 
 <template>
-  <div ref="sky" class="sky" :data-night="night" aria-hidden="true"></div>
-  <main class="menu" :inert="page !== null">
+  <div
+    ref="sky"
+    class="sky"
+    :data-night="night"
+    aria-hidden="true"
+    @click="mode === 'walk' && lockPointer()"
+  ></div>
+  <main v-show="mode === 'menu'" class="menu" :inert="page !== null">
     <h1 class="logo">
       Gursimar Gill
       <span class="splash" aria-hidden="true">{{ splash }}</span>
@@ -154,6 +235,16 @@ onUnmounted(() => {
           @click="open('fun')"
         >
           Fun Stuff
+        </button>
+        <button
+          v-if="canPlay"
+          ref="playBtn"
+          type="button"
+          class="mc-btn"
+          @mouseenter="($event.currentTarget as HTMLElement).focus()"
+          @click="play"
+        >
+          Play
         </button>
         <div class="menu__row">
           <a
@@ -214,18 +305,34 @@ onUnmounted(() => {
         <span aria-hidden="true">♪</span> Music: {{ music ? 'On' : 'Off' }}
       </button>
     </div>
-    <p class="disclaimer">NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
   </main>
+  <p class="disclaimer">NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+
+  <template v-if="mode === 'walk'">
+    <div class="crosshair" aria-hidden="true"></div>
+    <p class="walk-hint">
+      {{ pad ? 'Left stick move · Right stick look · A jump · Start pause · B menu' : 'WASD move · Mouse look · Space jump · Shift sprint · Esc pause' }}
+    </p>
+  </template>
+  <div v-else-if="mode === 'paused'" ref="pause" class="pause" role="dialog" aria-label="Paused" @keydown="move">
+    <h2 class="pause__title">Paused</h2>
+    <button type="button" class="mc-btn" @mouseenter="($event.currentTarget as HTMLElement).focus()" @click="resume">
+      Back to World
+    </button>
+    <button type="button" class="mc-btn" @mouseenter="($event.currentTarget as HTMLElement).focus()" @click="exitWalk">
+      Exit to Menu
+    </button>
+  </div>
 
   <Transition name="panel" @after-enter="back?.focus()">
     <div v-if="page" class="scrim" @click.self="close">
-      <aside class="panel" role="dialog" aria-modal="true" :aria-label="page">
+      <aside ref="panel" class="panel" role="dialog" aria-modal="true" :aria-label="page">
         <div class="panel__bar">
           <button ref="back" type="button" class="mc-btn mc-btn--small" @click="close">
             <i class="pad pad--b" aria-hidden="true">B</i> Back
           </button>
         </div>
-        <component :is="pages[page]" />
+        <component :is="pages[page]" @go="goTo" />
         <TheFooter />
       </aside>
     </div>
