@@ -9,7 +9,8 @@ Files in this folder:
 | File                 | Purpose                                                       |
 | -------------------- | ------------------------------------------------------------ |
 | `setup.sh`           | One-shot: installs deps, builds, installs the systemd service |
-| `update.sh`          | Redeploy after code changes                                  |
+| `update.sh`          | Manual redeploy (builds on the box); auto-deploy replaces it |
+| `receive.sh`         | Installs what the GitHub auto-deploy sends (see Auto-deploy) |
 | `portfolio.service`  | systemd unit that keeps the server running / restarts it     |
 | `Caddyfile`          | Reverse proxy + auto-HTTPS config                            |
 
@@ -100,6 +101,46 @@ Pull/copy the new code to the box, then:
 ```
 
 It rebuilds and restarts the service (Caddy keeps running untouched).
+
+## Auto-deploy (every push to main)
+
+[`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) builds the site on GitHub,
+runs the backend tests, sends the result to the server over SSH, and installs it with
+`receive.sh`. That script validates the Caddyfile first, health-checks the server after
+restarting it, and puts the previous binary back if the check fails. The Actions tab shows
+each deploy's result. To redeploy without a new commit: Actions → Deploy → **Run workflow**.
+
+One-time setup:
+
+1. **Make a deploy key** on your PC (no passphrase, used only by GitHub):
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C github-deploy -f portfolio-deploy
+   ```
+2. **Install the receive script** on the server (from its repo clone, after `git pull`):
+   ```bash
+   sudo install -m 755 deploy/receive.sh /usr/local/sbin/portfolio-receive
+   ```
+   If `receive.sh` ever changes, run this again; the deploy doesn't update it.
+3. **Authorize the key for that script only.** On the server, append one line to
+   `~/.ssh/authorized_keys`, pasting the contents of `portfolio-deploy.pub` at the end:
+   ```
+   command="sudo /usr/local/sbin/portfolio-receive",restrict ssh-ed25519 AAAA... github-deploy
+   ```
+   `restrict` turns off shells, forwarding and terminals, and `command=` means this key
+   always runs the receive script, whatever it asks for.
+4. **Let GitHub reach port 22.** GitHub's servers have changing IPs, so a security group
+   rule limited to *My IP* blocks them. Change the port 22 rule's source to
+   `0.0.0.0/0`. That's safe only with key-only login, which is the Ubuntu AMI default;
+   check that `sudo sshd -T | grep passwordauthentication` prints `no`.
+5. **Add three repository secrets** (GitHub → repo → Settings → Secrets and variables →
+   Actions), or from your PC with the `gh` CLI:
+   ```bash
+   gh secret set DEPLOY_HOST --body "YOUR_ELASTIC_IP"
+   gh secret set DEPLOY_SSH_KEY < portfolio-deploy
+   ssh-keyscan -t ed25519 YOUR_ELASTIC_IP | gh secret set DEPLOY_KNOWN_HOSTS
+   ```
+   Then delete `portfolio-deploy` (the private key) from your PC. GitHub keeps the only copy.
+6. **Test it:** Actions → Deploy → Run workflow. A green run ends with `==> Deployed`.
 
 ## Contact-form submissions
 

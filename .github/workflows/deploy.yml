@@ -1,0 +1,73 @@
+# Builds the site and deploys it to the EC2 server on every push to main.
+# One-time setup (deploy key, server script, secrets): see deploy/README.md, "Auto-deploy".
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button, to redeploy without a new commit
+
+# One deploy at a time; a newer push waits instead of racing the one in progress.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      # musl gives a fully static binary, so it runs whatever Ubuntu version the server has.
+      - name: Set up Rust for a static x86_64 build
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y musl-tools
+          rustup target add x86_64-unknown-linux-musl
+
+      - name: Test backend
+        working-directory: backend
+        run: cargo test
+
+      - name: Build backend
+        working-directory: backend
+        run: cargo build --release --target x86_64-unknown-linux-musl
+
+      - name: Bundle
+        run: |
+          mkdir bundle
+          cp backend/target/x86_64-unknown-linux-musl/release/portfolio-backend bundle/
+          cp -r backend/static bundle/static
+          cp deploy/portfolio.service deploy/Caddyfile bundle/
+          tar -czf site.tgz -C bundle .
+
+      - name: Deploy
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          # Until the one-time setup is done, build only: warn instead of failing every push.
+          if [ -z "$HOST" ] || [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::warning::Built but NOT deployed: deploy secrets aren't set. See deploy/README.md, Auto-deploy."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server's authorized_keys forces portfolio-receive, which reads the bundle from stdin.
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o BatchMode=yes "ubuntu@$HOST" < site.tgz
