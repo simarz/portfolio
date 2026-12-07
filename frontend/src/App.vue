@@ -6,7 +6,6 @@ import ProjectsSection from './components/ProjectsSection.vue'
 import ContactSection from './components/ContactSection.vue'
 import FunSection from './components/FunSection.vue'
 import TheFooter from './components/TheFooter.vue'
-import { resumes } from './components/ResumeMenu.vue'
 import { createPiano } from './menu/piano'
 import type { Panorama } from './menu/panorama'
 import { watchPad, type PadAction } from './menu/gamepad'
@@ -25,7 +24,7 @@ const items: { label: string; page: Page }[] = [
   { label: 'Projects', page: 'projects' },
   { label: 'Contact', page: 'contact' },
 ]
-// Keep each under ~17 characters so the tilted line fits beside the logo on any width.
+// Long lines shrink with the window to fit beside the logo (see .splash in main.css).
 const splashes = [
   'Hire me!',
   'Stony Brook!',
@@ -39,7 +38,6 @@ const splashes = [
 const splash = splashes[Math.floor(Math.random() * splashes.length)]
 
 const page = ref<Page | null>(null)
-const sub = ref<'main' | 'resume'>('main')
 const sky = ref<HTMLElement>()
 const list = ref<HTMLElement>()
 const back = ref<HTMLButtonElement>()
@@ -146,9 +144,7 @@ function onKey(e: KeyboardEvent) {
   if (e.key !== 'Escape') return
   if (mode.value !== 'menu') exitWalk()
   else if (page.value) close()
-  else if (sub.value === 'resume') sub.value = 'main'
 }
-watch(sub, () => nextTick(first))
 watch(mode, (m) => m === 'paused' && nextTick(first))
 
 // Controller: the same moves as the keyboard. Walking reads the sticks itself (menu/walk.ts).
@@ -164,11 +160,7 @@ function onPad(a: PadAction) {
   // Left/right only means something on the GitHub | LinkedIn row.
   if ((a === 'left' || a === 'right') && document.activeElement?.closest('.menu__row')) return focusStep(a === 'left' ? -1 : 1)
   if (a === 'a') return (document.activeElement as HTMLElement | null)?.click()
-  if (a === 'b') {
-    if (page.value) close()
-    else if (sub.value === 'resume') sub.value = 'main'
-    return
-  }
+  if (a === 'b' && page.value) return close()
   if (a === 'y' && mode.value === 'menu') return toggleMusic()
   if ((a === 'lb' || a === 'rb') && mode.value === 'menu') return toggleNight()
 }
@@ -206,88 +198,66 @@ onUnmounted(() => {
   <main v-show="mode === 'menu'" class="menu" :inert="page !== null">
     <h1 class="logo">
       Gursimar Gill
-      <span class="splash" aria-hidden="true">{{ splash }}</span>
+      <span class="splash" aria-hidden="true" :style="{ '--len': splash.length || 1 }">{{ splash }}</span>
     </h1>
     <nav ref="list" class="menu__list" aria-label="Main menu" @keydown="move">
-      <template v-if="sub === 'main'">
-        <button
-          v-for="it in items"
-          :key="it.page"
-          type="button"
-          class="mc-btn"
-          @mouseenter="($event.currentTarget as HTMLElement).focus()"
-          @click="open(it.page)"
-        >
-          {{ it.label }}
-        </button>
-        <button
-          type="button"
-          class="mc-btn"
-          @mouseenter="($event.currentTarget as HTMLElement).focus()"
-          @click="sub = 'resume'"
-        >
-          Resume
-        </button>
-        <button
-          type="button"
-          class="mc-btn"
-          @mouseenter="($event.currentTarget as HTMLElement).focus()"
-          @click="open('fun')"
-        >
-          Fun Stuff
-        </button>
-        <button
-          v-if="canPlay"
-          ref="playBtn"
-          type="button"
-          class="mc-btn"
-          @mouseenter="($event.currentTarget as HTMLElement).focus()"
-          @click="play"
-        >
-          Play
-        </button>
-        <div class="menu__row">
-          <a
-            class="mc-btn"
-            href="https://github.com/simarz"
-            target="_blank"
-            rel="noopener"
-            @mouseenter="($event.currentTarget as HTMLElement).focus()"
-          >
-            GitHub ↗
-          </a>
-          <a
-            class="mc-btn"
-            href="https://www.linkedin.com/in/gursimargill/"
-            target="_blank"
-            rel="noopener"
-            @mouseenter="($event.currentTarget as HTMLElement).focus()"
-          >
-            LinkedIn ↗
-          </a>
-        </div>
-      </template>
-      <template v-else>
+      <button
+        v-for="it in items"
+        :key="it.page"
+        type="button"
+        class="mc-btn"
+        @mouseenter="($event.currentTarget as HTMLElement).focus()"
+        @click="open(it.page)"
+      >
+        {{ it.label }}
+      </button>
+      <a
+        class="mc-btn"
+        href="/Gursimar_Gill_Resume.pdf"
+        target="_blank"
+        rel="noopener"
+        @mouseenter="($event.currentTarget as HTMLElement).focus()"
+      >
+        Resume ↗
+      </a>
+      <button
+        type="button"
+        class="mc-btn"
+        @mouseenter="($event.currentTarget as HTMLElement).focus()"
+        @click="open('fun')"
+      >
+        Fun Stuff
+      </button>
+      <button
+        v-if="canPlay"
+        ref="playBtn"
+        type="button"
+        class="mc-btn"
+        @mouseenter="($event.currentTarget as HTMLElement).focus()"
+        @click="play"
+      >
+        Play
+      </button>
+      <div class="menu__row">
         <a
-          v-for="r in resumes"
-          :key="r.file"
           class="mc-btn"
-          :href="encodeURI('/' + r.file)"
+          href="https://github.com/simarz"
           target="_blank"
           rel="noopener"
           @mouseenter="($event.currentTarget as HTMLElement).focus()"
         >
-          {{ r.label }} Resume ↗
+          GitHub ↗
         </a>
-        <button
-          type="button"
+        <a
           class="mc-btn"
+          href="https://www.linkedin.com/in/gursimargill/"
+          target="_blank"
+          rel="noopener"
           @mouseenter="($event.currentTarget as HTMLElement).focus()"
-          @click="sub = 'main'"
         >
-          Back
-        </button>
-      </template>
+          LinkedIn ↗
+        </a>
+      </div>
     </nav>
     <p class="hints" aria-hidden="true">
       <span v-if="!pad" class="hints__try">Try with a controller!</span>

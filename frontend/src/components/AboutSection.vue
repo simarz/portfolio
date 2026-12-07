@@ -34,7 +34,7 @@ const groups = [
             an ESPN fantasy basketball MCP server, and this Minecraft-based portfolio.
           </p>
           <p class="about__p">
-            Off the keyboard I play basketball at least once a week, and I still think like as if I'm in a game:
+            Off the keyboard I play basketball at least once a week, and I still think as if I'm playing a game:
             every problem is a level with a trick to find.
           </p>
           <div class="quick_links">

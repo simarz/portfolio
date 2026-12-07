@@ -34,8 +34,8 @@ All site copy lives in [`frontend/src/data/portfolio.ts`](frontend/src/data/port
 profile, about, experience, projects, and skills. Edit that one file; the components render
 from it.
 
-To make the **Resume** link work, drop your PDF at `frontend/public/Resume.pdf`
-(it's served at `/Resume.pdf`).
+The **Resume** links point at `frontend/public/Gursimar_Gill_Resume.pdf`
+(served at `/Gursimar_Gill_Resume.pdf`). Replace that file to update the resume.
 
 ## Development (two terminals)
 
