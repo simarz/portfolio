@@ -37,7 +37,7 @@
           <div class="xp__body">
             <h3 class="xp__role">Mentor <span>· Stony Brook University Computing Society</span></h3>
             <ul class="xp__points">
-              <li>Lead 8 student mentees through a year-long software project, scoping work, setting sprint goals, and running weekly code reviews.</li>
+              <li>Lead 7 student mentees through a year-long software project, scoping work, setting sprint goals, and running weekly code reviews.</li>
             </ul>
           </div>
         </article>
