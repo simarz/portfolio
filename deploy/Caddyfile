@@ -19,6 +19,10 @@ gursimar.xyz {
 		-Server
 		-Via
 	}
+	# The resume keeps one URL across updates, so browsers must check for a newer copy
+	# (a cheap 304 when it hasn't changed) instead of showing a cached old one.
+	@pdf path *.pdf
+	header @pdf Cache-Control "no-cache"
 	reverse_proxy 127.0.0.1:8080
 }
 
