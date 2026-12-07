@@ -15,6 +15,9 @@ const year = new Date().getFullYear()
         <a href="mailto:gursimargill1@gmail.com">Email ↗</a>
         <ResumeMenu trigger-class="footer__resume" placement="up" />
       </div>
+      <p class="footer__credit">
+        NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+      </p>
     </div>
   </footer>
 </template>

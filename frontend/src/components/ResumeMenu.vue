@@ -1,3 +1,10 @@
+<script lang="ts">
+export const resumes = [
+  { label: 'Website', detail: 'Agent · Website · Bot', file: 'Resume (Agent, Website, Bot).pdf' },
+  { label: 'NBA', detail: 'Agent · NBA · Bot', file: 'Resume (Agent, NBA, Bot).pdf' },
+]
+</script>
+
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 
@@ -5,11 +12,6 @@ withDefaults(defineProps<{ triggerClass?: string; placement?: 'down' | 'up' }>()
   triggerClass: '',
   placement: 'down',
 })
-
-const resumes = [
-  { label: 'Website', detail: 'Agent · Website · Bot', file: 'Resume (Agent, Website, Bot).pdf' },
-  { label: 'NBA', detail: 'Agent · NBA · Bot', file: 'Resume (Agent, NBA, Bot).pdf' },
-]
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
