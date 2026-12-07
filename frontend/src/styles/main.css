@@ -586,7 +586,12 @@ button { font: inherit; cursor: pointer; }
   pointer-events: none;
 }
 @media (max-height: 560px), (max-width: 640px) { .hints { display: none; } }
-@media (max-width: 640px) { .music { bottom: 64px; } }
+/* Phones and short windows: a phone's toolbars leave too little height for the controls to
+   float beside the menu, so they follow it in the page and the menu scrolls instead. */
+@media (max-height: 560px), (max-width: 640px) {
+  .menu { overflow-y: auto; padding-bottom: 48px; }
+  .music { position: static; flex-shrink: 0; width: min(420px, 100%); }
+}
 @media (prefers-reduced-motion: reduce) { .splash { animation: none; } }
 
 /* ---------- Walk mode ---------- */

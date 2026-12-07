@@ -81,6 +81,9 @@ export function createPiano(volume: number) {
     async play() {
       playing = true
       if (!ctx) {
+        // iOS mutes Web Audio while the silent switch is on unless the page declares media playback.
+        const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+        if (session) session.type = 'playback'
         ctx = new AudioContext()
         const lp = ctx.createBiquadFilter()
         lp.type = 'lowpass'
