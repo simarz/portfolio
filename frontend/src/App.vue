@@ -30,10 +30,7 @@ const splashes = [
   'Stony Brook!',
   'Hoops weekly!',
   'Internship ready!',
-  'Ships projects!',
-  'Intramural (almost) Champion!',
-  'Handsome!',
-  ''
+  'Intramural (almost) Champion!'
 ]
 const splash = splashes[Math.floor(Math.random() * splashes.length)]
 
