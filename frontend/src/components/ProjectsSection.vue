@@ -45,7 +45,7 @@ function onMove(e: PointerEvent) {
         <article class="card reveal" @pointermove="onMove">
           <div class="card__top">
             <div class="card__icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h14M17 5h-5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h5" /><g fill="currentColor"><circle cx="19" cy="5" r="2" /><circle cx="19" cy="12" r="2" /><circle cx="19" cy="19" r="2" /></g></svg>
             </div>
             <div class="card__links">
               <a class="card__link" href="https://github.com/simarz/espn_fantasy_mcp" target="_blank" rel="noopener">GitHub ↗</a>

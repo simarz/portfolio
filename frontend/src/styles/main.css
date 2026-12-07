@@ -585,6 +585,8 @@ button { font: inherit; cursor: pointer; }
   text-shadow: 2px 2px 0 #222;
 }
 .hints span { display: inline-flex; align-items: center; gap: 10px; }
+.hints { flex-wrap: wrap; row-gap: 8px; }
+.hints .hints__try { flex-basis: 100%; color: var(--yellow); text-shadow: 2px 2px 0 #3f3f00; }
 .pad {
   display: inline-grid;
   place-items: center;

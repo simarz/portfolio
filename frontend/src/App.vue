@@ -290,6 +290,7 @@ onUnmounted(() => {
       </template>
     </nav>
     <p class="hints" aria-hidden="true">
+      <span v-if="!pad" class="hints__try">Try with a controller!</span>
       <span><i class="pad pad--a">A</i> Select</span>
       <span><i class="pad pad--b">B</i> Back</span>
     </p>
