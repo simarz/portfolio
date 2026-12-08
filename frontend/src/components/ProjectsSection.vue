@@ -99,15 +99,15 @@ function onMove(e: PointerEvent) {
             </div>
           </div>
           <h3 class="card__title">This Website</h3>
-          <p class="card__tagline">A full-stack portfolio served as a single Rust binary, the site you're reading now.</p>
+          <p class="card__tagline">A Minecraft-style portfolio with a walkable 3D world, served from a single Rust binary: the site you're on now.</p>
           <ul class="card__points">
-            <li>Built a Vue 3 + TypeScript single-page front end and a Rust (Axum) back end that serves both the SPA and a JSON API from one binary.</li>
-            <li>Implemented a working contact form with shared client/server validation that persists submissions on the server.</li>
-            <li>Self-hosted on an AWS EC2 free-tier instance behind Caddy with automatic HTTPS, fronted by Cloudflare DNS.</li>
-            <li>Deploys as a single systemd service with a one-command build-and-restart update script.</li>
+            <li>Built a Vue 3 + TypeScript front end and a Rust (Axum) back end that serves both the single-page app and a JSON API from one statically linked binary.</li>
+            <li>Generated a seeded 3D block world in Three.js as the main menu that visitors can walk around in first person, with collision physics, day and night modes, Xbox controller support, and an original piano soundtrack synthesized live with the Web Audio API.</li>
+            <li>Shipped a contact form that emails each message through the Resend API and blocks spam with a honeypot field and a per-IP rate limiter.</li>
+            <li>Set up CI/CD with GitHub Actions: every push to main runs the backend tests, builds, and deploys to AWS EC2 over SSH, rolling back automatically if the health check fails. Served behind Caddy with automatic HTTPS and Cloudflare DNS.</li>
           </ul>
           <div class="card__stack">
-            <span class="chip">Rust</span><span class="chip">Axum</span><span class="chip">Vue 3</span><span class="chip">TypeScript</span><span class="chip">Vite</span><span class="chip">AWS EC2</span><span class="chip">Caddy</span>
+            <span class="chip">Rust</span><span class="chip">Axum</span><span class="chip">Vue 3</span><span class="chip">TypeScript</span><span class="chip">Three.js</span><span class="chip">Web Audio API</span><span class="chip">GitHub Actions</span><span class="chip">AWS EC2</span><span class="chip">Caddy</span>
           </div>
         </article>
          <article class="card reveal" @pointermove="onMove">
