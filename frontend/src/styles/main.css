@@ -684,16 +684,14 @@ button { font: inherit; cursor: pointer; }
   line-height: 1.35;
   color: #fff;
 }
-.toast__photo { grid-row: span 2; align-self: start; display: grid; gap: 6px; animation: toast-swap .5s; }
-.toast__icon { display: block; width: 112px; height: 112px; object-fit: cover; border: 2px solid #000; }
+.toast__photo { grid-row: span 2; align-self: start; display: grid; gap: 6px; }
+.toast__icon { display: block; width: 112px; aspect-ratio: 9 / 16; object-fit: cover; border: 2px solid #000; }
 .toast__title { color: #c16cff; }
 .toast__caption { font-size: 13px; line-height: 1.25; text-align: center; color: #a8a8a8; }
-@keyframes toast-swap { from { opacity: 0; } }
 .toast-enter-active { transition: transform .45s cubic-bezier(.2, .9, .3, 1); }
 .toast-leave-active { transition: transform .35s cubic-bezier(.5, 0, .8, .4); }
 .toast-enter-from, .toast-leave-to { transform: translateY(calc(-100% - 12px)); }
 @media (prefers-reduced-motion: reduce) {
   .toast-enter-active, .toast-leave-active { transition: opacity .2s; }
   .toast-enter-from, .toast-leave-to { transform: none; opacity: 0; }
-  .toast__photo { animation: none; }
 }

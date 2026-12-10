@@ -5,7 +5,6 @@ import ExperienceSection from './components/ExperienceSection.vue'
 import ProjectsSection from './components/ProjectsSection.vue'
 import ContactSection from './components/ContactSection.vue'
 import FunSection from './components/FunSection.vue'
-import { funItems } from './fun'
 import TheFooter from './components/TheFooter.vue'
 import { createPiano } from './menu/piano'
 import type { Panorama } from './menu/panorama'
@@ -111,15 +110,7 @@ function toggleMusic() {
 
 // In-game style tip: drops into the top-left shortly after load and stays.
 const toast = ref(false)
-const photos = funItems.filter((it) => it.kind === 'image')
-const toastTimer = setTimeout(() => {
-  toast.value = true
-  photos.forEach((p) => (new Image().src = p.src)) // warm the cache so each swap shows at once
-}, 1200)
-// Cycles through every photo with its caption, starting from a random one.
-const photoAt = ref(Math.floor(Math.random() * photos.length))
-const toastPhoto = computed(() => photos[photoAt.value])
-const photoTimer = setInterval(() => (photoAt.value = (photoAt.value + 1) % photos.length), 7000)
+const toastTimer = setTimeout(() => (toast.value = true), 1200)
 
 const area = () => (mode.value === 'paused' ? pause.value : list.value)
 const first = () => area()?.querySelector<HTMLElement>('.mc-btn')?.focus()
@@ -193,7 +184,6 @@ onUnmounted(() => {
   document.removeEventListener('pointerlockchange', onLockChange)
   stopPad()
   clearTimeout(toastTimer)
-  clearInterval(photoTimer)
   panorama?.dispose()
   piano.stop()
 })
@@ -325,10 +315,9 @@ onUnmounted(() => {
   <div class="toasts" aria-live="polite">
     <Transition name="toast">
       <div v-if="toast" class="toast">
-        <!-- aria-hidden: inside the live region, every swap would otherwise be read aloud -->
-        <figure v-if="toastPhoto" :key="photoAt" class="toast__photo" aria-hidden="true">
-          <img class="toast__icon" :src="toastPhoto.src" alt="" />
-          <figcaption class="toast__caption">{{ toastPhoto.caption }}</figcaption>
+        <figure class="toast__photo" aria-hidden="true">
+          <img class="toast__icon" src="/fun/me.webp" alt="" />
+          <figcaption class="toast__caption">that's me</figcaption>
         </figure>
         <p class="toast__title">Hi! I'm Gursimar Gill, CS Student @ Stony Brook</p>
         <p class="toast__body">
