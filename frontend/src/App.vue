@@ -108,6 +108,10 @@ function toggleMusic() {
   else piano.stop()
 }
 
+// In-game style tip: drops into the top-left shortly after load and stays.
+const toast = ref(false)
+const toastTimer = setTimeout(() => (toast.value = true), 1200)
+
 const area = () => (mode.value === 'paused' ? pause.value : list.value)
 const first = () => area()?.querySelector<HTMLElement>('.mc-btn')?.focus()
 
@@ -179,6 +183,7 @@ onUnmounted(() => {
   document.removeEventListener('keydown', onKey)
   document.removeEventListener('pointerlockchange', onLockChange)
   stopPad()
+  clearTimeout(toastTimer)
   panorama?.dispose()
   piano.stop()
 })
@@ -305,4 +310,21 @@ onUnmounted(() => {
       </aside>
     </div>
   </Transition>
+
+  <!-- The live region stays mounted so screen readers announce the tip when it appears. -->
+  <div class="toasts" aria-live="polite">
+    <Transition name="toast">
+      <div v-if="toast" class="toast">
+        <figure class="toast__photo" aria-hidden="true">
+          <img class="toast__icon" src="/fun/me.webp" alt="" />
+          <figcaption class="toast__caption">that's me</figcaption>
+        </figure>
+        <p class="toast__title">Hi! I'm Gursimar Gill, CS Student @ Stony Brook</p>
+        <p class="toast__body">
+          I build AI that takes the repetitive work off people's plates. Off the keyboard, I'm playing basketball at least
+          once a week.
+        </p>
+      </div>
+    </Transition>
+  </div>
 </template>
