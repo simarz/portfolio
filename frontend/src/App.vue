@@ -5,6 +5,7 @@ import ExperienceSection from './components/ExperienceSection.vue'
 import ProjectsSection from './components/ProjectsSection.vue'
 import ContactSection from './components/ContactSection.vue'
 import FunSection from './components/FunSection.vue'
+import { funItems } from './fun'
 import TheFooter from './components/TheFooter.vue'
 import { createPiano } from './menu/piano'
 import type { Panorama } from './menu/panorama'
@@ -108,6 +109,18 @@ function toggleMusic() {
   else piano.stop()
 }
 
+// In-game style tip: drops into the top-left shortly after load and stays.
+const toast = ref(false)
+const photos = funItems.filter((it) => it.kind === 'image')
+const toastTimer = setTimeout(() => {
+  toast.value = true
+  photos.forEach((p) => (new Image().src = p.src)) // warm the cache so each swap shows at once
+}, 1200)
+// Cycles through every photo with its caption, starting from a random one.
+const photoAt = ref(Math.floor(Math.random() * photos.length))
+const toastPhoto = computed(() => photos[photoAt.value])
+const photoTimer = setInterval(() => (photoAt.value = (photoAt.value + 1) % photos.length), 7000)
+
 const area = () => (mode.value === 'paused' ? pause.value : list.value)
 const first = () => area()?.querySelector<HTMLElement>('.mc-btn')?.focus()
 
@@ -179,6 +192,8 @@ onUnmounted(() => {
   document.removeEventListener('keydown', onKey)
   document.removeEventListener('pointerlockchange', onLockChange)
   stopPad()
+  clearTimeout(toastTimer)
+  clearInterval(photoTimer)
   panorama?.dispose()
   piano.stop()
 })
@@ -305,4 +320,22 @@ onUnmounted(() => {
       </aside>
     </div>
   </Transition>
+
+  <!-- The live region stays mounted so screen readers announce the tip when it appears. -->
+  <div class="toasts" aria-live="polite">
+    <Transition name="toast">
+      <div v-if="toast" class="toast">
+        <!-- aria-hidden: inside the live region, every swap would otherwise be read aloud -->
+        <figure v-if="toastPhoto" :key="photoAt" class="toast__photo" aria-hidden="true">
+          <img class="toast__icon" :src="toastPhoto.src" alt="" />
+          <figcaption class="toast__caption">{{ toastPhoto.caption }}</figcaption>
+        </figure>
+        <p class="toast__title">Hi! I'm Gursimar Gill, CS Student @ Stony Brook</p>
+        <p class="toast__body">
+          I build AI that takes the repetitive work off people's plates. Off the keyboard, I'm playing basketball at least
+          once a week.
+        </p>
+      </div>
+    </Transition>
+  </div>
 </template>
