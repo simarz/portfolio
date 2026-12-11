@@ -667,7 +667,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ---------- Tip toast ---------- */
-.toasts { position: fixed; top: 8px; left: 8px; z-index: 70; pointer-events: none; }
+.toasts { position: fixed; top: 50%; left: 8px; transform: translateY(-50%); z-index: 70; pointer-events: none; }
 .toast {
   display: grid;
   grid-template-columns: 112px 1fr;
@@ -690,7 +690,15 @@ button { font: inherit; cursor: pointer; }
 .toast__caption { font-size: 13px; line-height: 1.25; text-align: center; color: #a8a8a8; }
 .toast-enter-active { transition: transform .45s cubic-bezier(.2, .9, .3, 1); }
 .toast-leave-active { transition: transform .35s cubic-bezier(.5, 0, .8, .4); }
-.toast-enter-from, .toast-leave-to { transform: translateY(calc(-100% - 12px)); }
+.toast-enter-from, .toast-leave-to { transform: translateX(calc(-100% - 12px)); }
+/* Phones: no room beside the menu, so a compact, photo-less banner drops in above the name. */
+@media (max-width: 640px) {
+  .toasts { top: 8px; right: 8px; transform: none; }
+  .toast { grid-template-columns: 1fr; width: auto; padding: 10px 12px; font-size: 13px; }
+  .toast__photo { display: none; }
+  .toast-enter-from, .toast-leave-to { transform: translateY(calc(-100% - 12px)); }
+  .menu { padding-top: 170px; } /* clears the banner, which wraps to 6 lines at 320px wide */
+}
 @media (prefers-reduced-motion: reduce) {
   .toast-enter-active, .toast-leave-active { transition: opacity .2s; }
   .toast-enter-from, .toast-leave-to { transform: none; opacity: 0; }
