@@ -108,7 +108,7 @@ function toggleMusic() {
   else piano.stop()
 }
 
-// In-game style tip: drops into the top-left shortly after load and stays.
+// In-game style tip: slides in from the left, mid-screen, shortly after load and stays.
 const toast = ref(false)
 const toastTimer = setTimeout(() => (toast.value = true), 1200)
 
