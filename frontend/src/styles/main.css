@@ -585,10 +585,10 @@ button { font: inherit; cursor: pointer; }
   text-shadow: 1px 1px 0 #222;
   pointer-events: none;
 }
-@media (max-height: 560px), (max-width: 640px) { .hints { display: none; } }
+@media (max-height: 560px), (max-width: 860px) { .hints { display: none; } }
 /* Phones and short windows: a phone's toolbars leave too little height for the controls to
    float beside the menu, so they follow it in the page and the menu scrolls instead. */
-@media (max-height: 560px), (max-width: 640px) {
+@media (max-height: 560px), (max-width: 860px) {
   .menu { overflow-y: auto; padding-bottom: 48px; }
   .music { position: static; flex-shrink: 0; width: min(420px, 100%); }
 }
@@ -674,7 +674,8 @@ button { font: inherit; cursor: pointer; }
   column-gap: 16px;
   row-gap: 4px;
   align-items: center;
-  width: min(520px, calc(100vw - 16px));
+  /* only the room left of the 420px menu: 8px edge + 16px clearance + half the menu */
+  width: min(520px, calc(50vw - 234px));
   padding: 16px 20px 16px 16px;
   background: #212121;
   border: 2px solid #000;
@@ -691,13 +692,23 @@ button { font: inherit; cursor: pointer; }
 .toast-enter-active { transition: transform .45s cubic-bezier(.2, .9, .3, 1); }
 .toast-leave-active { transition: transform .35s cubic-bezier(.5, 0, .8, .4); }
 .toast-enter-from, .toast-leave-to { transform: translateX(calc(-100% - 12px)); }
-/* Phones: no room beside the menu, so a compact, photo-less banner drops in above the name. */
-@media (max-width: 640px) {
+/* Narrower windows: the side room shrinks, so stack the photo over the text (thinner, taller). */
+@media (max-width: 1199px) {
+  .toast { grid-template-columns: 1fr; padding: 12px; font-size: 15px; }
+  .toast__photo { grid-row: auto; grid-template-columns: 64px 1fr; align-items: end; }
+  .toast__icon { width: 64px; }
+  .toast__caption { text-align: left; }
+}
+/* No room beside the menu at all: a compact, photo-less banner drops in above the name. */
+@media (max-width: 860px) {
   .toasts { top: 8px; right: 8px; transform: none; }
-  .toast { grid-template-columns: 1fr; width: auto; padding: 10px 12px; font-size: 13px; }
+  .toast { width: auto; padding: 10px 12px; font-size: 13px; }
   .toast__photo { display: none; }
   .toast-enter-from, .toast-leave-to { transform: translateY(calc(-100% - 12px)); }
-  .menu { padding-top: 170px; } /* clears the banner, which wraps to 6 lines at 320px wide */
+  .menu { padding-top: 120px; } /* clears the 4-line banner */
+}
+@media (max-width: 640px) {
+  .menu { padding-top: 170px; } /* the banner wraps to 6 lines at 320px wide */
 }
 @media (prefers-reduced-motion: reduce) {
   .toast-enter-active, .toast-leave-active { transition: opacity .2s; }
